@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ThinkingCap — The Pre-Flight Layer for AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D0C0A;
+  --ink2:#3A3830;
+  --ink3:#6E6A60;
+  --dust:#F5F2EC;
+  --cream:#FAF8F4;
+  --violet:#6B4FD8;
+  --violet2:#9075E8;
+  --violet3:#EDE8FB;
+  --gold:#C8A84B;
+  --border:rgba(13,12,10,0.1);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2.5rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(250,248,244,0.88);
+  backdrop-filter:blur(12px);
+}
+.nav-logo{
+  font-family:'Fraunces',serif;
+  font-size:1.25rem;font-weight:600;
+  letter-spacing:-0.02em;
+}
+.nav-logo span{color:var(--violet)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{
+  font-size:0.875rem;color:var(--ink2);text-decoration:none;
+  font-weight:400;transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--violet)}
+.nav-cta{
+  background:var(--ink);color:var(--cream);
+  border:none;padding:0.6rem 1.4rem;border-radius:100px;
+  font-family:'DM Mono',monospace;font-size:0.78rem;
+  cursor:pointer;transition:background 0.2s;letter-spacing:0.02em;
+}
+.nav-cta:hover{background:var(--violet)}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:8rem 2rem 5rem;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 30%, rgba(107,79,216,0.08) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--violet3);color:var(--violet);
+  font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;
+  padding:0.35rem 1rem;border-radius:100px;
+  margin-bottom:2rem;
+  border:1px solid rgba(107,79,216,0.2);
+}
+.hero-eyebrow::before{
+  content:'';width:6px;height:6px;background:var(--violet);
+  border-radius:50%;animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(3rem,7vw,5.5rem);
+  font-weight:200;
+  line-height:1.05;
+  letter-spacing:-0.03em;
+  max-width:14ch;
+  margin:0 auto 0.5rem;
+}
+h1 em{
+  font-style:italic;
+  font-weight:400;
+  color:var(--violet);
+}
+.hero-sub{
+  font-size:1.125rem;color:var(--ink3);
+  max-width:50ch;margin:1.5rem auto 2.5rem;
+  line-height:1.7;font-weight:300;
+}
+.hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{
+  background:var(--violet);color:#fff;
+  border:none;padding:0.85rem 2rem;border-radius:100px;
+  font-family:'DM Mono',monospace;font-size:0.85rem;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;
+}
+.btn-primary:hover{background:#5840C0;transform:translateY(-1px)}
+.btn-outline{
+  background:transparent;color:var(--ink);
+  border:1px solid var(--border);padding:0.85rem 2rem;border-radius:100px;
+  font-family:'DM Mono',monospace;font-size:0.85rem;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;
+}
+.btn-outline:hover{border-color:var(--ink);background:var(--dust)}
+.hero-stat-row{
+  display:flex;gap:3rem;justify-content:center;
+  margin-top:4rem;flex-wrap:wrap;
+}
+.hero-stat{text-align:center}
+.hero-stat-num{
+  font-family:'Fraunces',serif;font-size:2.5rem;font-weight:400;
+  letter-spacing:-0.03em;color:var(--ink);
+}
+.hero-stat-num span{color:var(--violet)}
+.hero-stat-label{font-size:0.8rem;color:var(--ink3);margin-top:0.25rem}
+
+/* SECTION SCAFFOLDING */
+section{padding:6rem 2rem}
+.container{max-width:1080px;margin:0 auto}
+.section-label{
+  font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--violet);margin-bottom:1rem;
+}
+.section-title{
+  font-family:'Fraunces',serif;font-size:clamp(2rem,4vw,3rem);
+  font-weight:300;letter-spacing:-0.025em;line-height:1.15;
+  margin-bottom:1rem;
+}
+.section-body{
+  font-size:1rem;color:var(--ink3);max-width:52ch;
+  line-height:1.75;font-weight:300;
+}
+
+/* PROBLEM */
+.problem-section{background:var(--ink);color:var(--cream)}
+.problem-section .section-label{color:var(--gold)}
+.problem-section .section-title{color:var(--cream)}
+.problem-section .section-body{color:rgba(250,248,244,0.6)}
+.problem-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1.5rem;margin-top:3.5rem;
+}
+@media(max-width:640px){.problem-grid{grid-template-columns:1fr}}
+.problem-card{
+  padding:2rem;border:1px solid rgba(250,248,244,0.1);border-radius:1rem;
+}
+.problem-card-num{
+  font-family:'Fraunces',serif;font-size:3.5rem;font-weight:200;
+  color:rgba(250,248,244,0.15);letter-spacing:-0.04em;
+  line-height:1;margin-bottom:1rem;
+}
+.problem-card h3{
+  font-size:1.05rem;font-weight:500;color:var(--cream);margin-bottom:0.5rem;
+}
+.problem-card p{font-size:0.9rem;color:rgba(250,248,244,0.55);line-height:1.7}
+
+/* HOW IT WORKS */
+.how-section{background:var(--cream)}
+.phase-list{margin-top:3.5rem;display:flex;flex-direction:column;gap:0}
+.phase-item{
+  display:grid;grid-template-columns:3rem 1fr;
+  gap:1.5rem;padding:2rem 0;
+  border-bottom:1px solid var(--border);position:relative;
+}
+.phase-item:last-child{border-bottom:none}
+.phase-num{
+  font-family:'DM Mono',monospace;font-size:0.75rem;
+  color:var(--violet);padding-top:0.15rem;letter-spacing:0.05em;
+}
+.phase-content h3{
+  font-size:1.05rem;font-weight:500;margin-bottom:0.4rem;
+}
+.phase-content p{font-size:0.9rem;color:var(--ink3);line-height:1.7}
+.phase-tag{
+  display:inline-block;margin-top:0.6rem;
+  background:var(--violet3);color:var(--violet);
+  font-family:'DM Mono',monospace;font-size:0.68rem;
+  padding:0.25rem 0.75rem;border-radius:100px;letter-spacing:0.05em;
+}
+
+/* API / TECH */
+.api-section{background:var(--dust)}
+.api-cols{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4rem;align-items:center;margin-top:3rem;
+}
+@media(max-width:640px){.api-cols{grid-template-columns:1fr;gap:2rem}}
+.code-block{
+  background:var(--ink);border-radius:1rem;
+  padding:1.75rem;overflow-x:auto;
+  border:1px solid rgba(250,248,244,0.06);
+}
+.code-block pre{
+  font-family:'DM Mono',monospace;font-size:0.78rem;
+  color:#A8C4A2;line-height:1.7;white-space:pre;
+}
+.code-kw{color:#9075E8}
+.code-str{color:#C8A84B}
+.code-cm{color:#4A5568}
+.feature-list{display:flex;flex-direction:column;gap:1.25rem;margin-top:1.5rem}
+.feature-item{display:flex;gap:0.75rem;align-items:flex-start}
+.feature-icon{
+  width:1.75rem;height:1.75rem;flex-shrink:0;
+  background:var(--violet3);border-radius:0.4rem;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;margin-top:0.05rem;
+}
+.feature-item h4{font-size:0.95rem;font-weight:500;margin-bottom:0.2rem}
+.feature-item p{font-size:0.85rem;color:var(--ink3);line-height:1.6}
+
+/* PRICING */
+.pricing-section{background:var(--cream)}
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1.5rem;margin-top:3.5rem;
+}
+@media(max-width:768px){.pricing-grid{grid-template-columns:1fr}}
+.pricing-card{
+  padding:2rem;border:1px solid var(--border);
+  border-radius:1.25rem;background:var(--cream);
+  position:relative;
+}
+.pricing-card.featured{
+  background:var(--ink);color:var(--cream);
+  border-color:var(--ink);
+}
+.pricing-card.featured .pricing-price-label{color:rgba(250,248,244,0.55)}
+.pricing-card.featured .pricing-desc{color:rgba(250,248,244,0.55)}
+.pricing-card.featured .pricing-feature{color:rgba(250,248,244,0.8);border-color:rgba(250,248,244,0.1)}
+.pricing-tier{
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  letter-spacing:0.1em;color:var(--ink3);margin-bottom:1.5rem;
+}
+.pricing-card.featured .pricing-tier{color:var(--gold)}
+.pricing-price{
+  font-family:'Fraunces',serif;font-size:2.75rem;
+  font-weight:300;letter-spacing:-0.03em;line-height:1;
+}
+.pricing-price-label{font-size:0.8rem;color:var(--ink3);margin-top:0.25rem}
+.pricing-desc{font-size:0.875rem;color:var(--ink3);margin:1.25rem 0;line-height:1.6}
+.pricing-features{list-style:none;margin:1.5rem 0;display:flex;flex-direction:column;gap:0}
+.pricing-feature{
+  padding:0.6rem 0;font-size:0.85rem;
+  border-bottom:1px solid var(--border);
+  display:flex;gap:0.6rem;align-items:center;
+}
+.pricing-feature::before{content:'→';color:var(--violet);font-size:0.75rem}
+.pricing-card.featured .pricing-feature::before{color:var(--gold)}
+.pricing-btn{
+  width:100%;margin-top:1.5rem;padding:0.75rem;
+  border-radius:100px;font-family:'DM Mono',monospace;
+  font-size:0.8rem;cursor:pointer;letter-spacing:0.02em;
+  transition:all 0.2s;
+}
+.pricing-card:not(.featured) .pricing-btn{
+  background:transparent;color:var(--ink);
+  border:1px solid var(--border);
+}
+.pricing-card:not(.featured) .pricing-btn:hover{background:var(--dust);border-color:var(--ink)}
+.pricing-card.featured .pricing-btn{
+  background:var(--violet);color:#fff;border:none;
+}
+.pricing-card.featured .pricing-btn:hover{background:#5840C0}
+
+/* SOCIAL PROOF */
+.proof-section{background:var(--dust)}
+.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:3rem}
+@media(max-width:640px){.quote-grid{grid-template-columns:1fr}}
+.quote-card{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:1rem;padding:1.75rem;
+}
+.quote-text{
+  font-family:'Fraunces',serif;font-style:italic;
+  font-size:1rem;font-weight:300;line-height:1.65;
+  color:var(--ink);margin-bottom:1.25rem;
+}
+.quote-author{font-size:0.8rem;color:var(--ink3)}
+.quote-author strong{color:var(--ink);font-weight:500;display:block}
+
+/* CTA */
+.cta-section{
+  background:var(--violet);color:#fff;
+  text-align:center;padding:7rem 2rem;
+}
+.cta-section .section-title{color:#fff}
+.cta-section .section-body{color:rgba(255,255,255,0.7);margin:0 auto 2.5rem}
+.cta-section .btn-primary{background:#fff;color:var(--violet)}
+.cta-section .btn-primary:hover{background:rgba(255,255,255,0.9)}
+.cta-section .btn-outline{border-color:rgba(255,255,255,0.3);color:#fff}
+.cta-section .btn-outline:hover{background:rgba(255,255,255,0.1)}
+
+/* FOOTER */
+footer{
+  background:var(--ink);color:rgba(250,248,244,0.4);
+  padding:3rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{
+  font-family:'Fraunces',serif;font-size:1.1rem;
+  font-weight:600;color:var(--cream);
+}
+.footer-logo span{color:var(--violet2)}
+footer p{font-size:0.8rem}
+
+/* DIVIDER */
+.divider-rule{border:none;border-top:1px solid var(--border);margin:0}
+
+/* SCROLL ANIMATIONS */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.6s,transform 0.6s}
+.fade-in.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Thinking<span>Cap</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#api">For builders</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#docs">Docs</a></li>
+  </ul>
+  <button class="nav-cta">Request access →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow">Pre-flight AI middleware — now in private beta</div>
+  <h1>Think before you <em>generate.</em></h1>
+  <p class="hero-sub">ThinkingCap is an API middleware layer that negotiates intent, aligns scope, and plans output before a single token of generation — cutting iteration churn by up to 4×.</p>
+  <div class="hero-actions">
+    <button class="btn-primary">Start free trial →</button>
+    <button class="btn-outline">View API docs</button>
+  </div>
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span>67</span>%</div>
+      <div class="hero-stat-label">avg. token reduction per task</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">2–<span>4</span>×</div>
+      <div class="hero-stat-label">fewer iterations to usable output</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span>94</span>%</div>
+      <div class="hero-stat-label">intent-alignment score</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem-section" id="problem">
+  <div class="container fade-in">
+    <p class="section-label">The problem</p>
+    <h2 class="section-title">AI runs before it understands.</h2>
+    <p class="section-body">Today's LLM APIs are pure cause-and-effect machines. You send a prompt, they generate. Ambiguity becomes expensive — in tokens, in time, in engineer hours spent prompt-wrangling.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-card-num">01</div>
+        <h3>Context overflow from iteration churn</h3>
+        <p>Users re-run vague prompts 3–5 times before getting usable output. Every retry fills the context window and multiplies your API bill.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-card-num">02</div>
+        <h3>Output misalignment at scale</h3>
+        <p>Enterprise workflows can't afford hallucinated scope. When AI misreads intent on step 1, the downstream cascade compounds the error.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-card-num">03</div>
+        <h3>Prompt engineering is a hidden tax</h3>
+        <p>Teams spend real engineering time crafting prompts that work — knowledge that doesn't transfer, scale, or compose cleanly.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-card-num">04</div>
+        <h3>No layer between intent and generation</h3>
+        <p>There's no standard interface for AI to ask a clarifying question, outline a plan, or set expectations before burning compute.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="container fade-in">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">Five phases.<br/>One aligned output.</h2>
+    <p class="section-body">ThinkingCap wraps any LLM call in a structured pre-flight protocol before committing to full generation.</p>
+    <div class="phase-list">
+      <div class="phase-item">
+        <div class="phase-num">01</div>
+        <div class="phase-content">
+          <h3>Interpret</h3>
+          <p>The layer reads the incoming prompt and surfaces its interpretation — what it believes the user is asking, and what it's uncertain about.</p>
+          <span class="phase-tag">~50 tokens</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-num">02</div>
+        <div class="phase-content">
+          <h3>Clarify</h3>
+          <p>A targeted, single-question clarification pass resolves the highest-uncertainty variable. Not an interrogation — one precise ask.</p>
+          <span class="phase-tag">structured response</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-num">03</div>
+        <div class="phase-content">
+          <h3>Plan</h3>
+          <p>Before generating output, the model produces a structured plan — sections, scope, sequencing. The user sees the blueprint, not just the building.</p>
+          <span class="phase-tag">scope lock</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-num">04</div>
+        <div class="phase-content">
+          <h3>Align</h3>
+          <p>A lightweight alignment pass negotiates language, tone, and constraints. Mismatches are caught here, not after full generation.</p>
+          <span class="phase-tag">expectation setting</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-num">05</div>
+        <div class="phase-content">
+          <h3>Execute</h3>
+          <p>Full generation fires once — with complete context, locked scope, and resolved ambiguities. The output is right the first time.</p>
+          <span class="phase-tag">single-pass generation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API / TECH -->
+<section class="api-section" id="api">
+  <div class="container fade-in">
+    <p class="section-label">For builders</p>
+    <h2 class="section-title">Drop-in middleware.<br/>Any model.</h2>
+    <div class="api-cols">
+      <div>
+        <p class="section-body">ThinkingCap sits in front of your existing LLM calls. One endpoint swap. No model lock-in — works with Claude, GPT-4, Gemini, or any OpenAI-compatible API.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">⬡</div>
+            <div>
+              <h4>Model-agnostic</h4>
+              <p>Pass your existing model config. ThinkingCap handles the negotiation layer, your model handles generation.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">≋</div>
+            <div>
+              <h4>Streaming support</h4>
+              <p>Phase-aware streaming — your UI can render the negotiation in real time, or buffer and return only the final output.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">↯</div>
+            <div>
+              <h4>Configurable depth</h4>
+              <p>Run all 5 phases, or configure which phases apply to which prompt types in your system.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="code-block">
+        <pre><span class="code-cm">// Before: raw LLM call</span>
+<span class="code-kw">const</span> res = <span class="code-kw">await</span> openai.chat.completions
+  .create({
+    model: <span class="code-str">"gpt-4o"</span>,
+    messages: [{ role: <span class="code-str">"user"</span>, 
+      content: prompt }]
+  });
+
+<span class="code-cm">// After: ThinkingCap wrapper</span>
+<span class="code-kw">import</span> { thinkingCap } <span class="code-kw">from</span> <span class="code-str">"@thinkingcap/sdk"</span>;
+
+<span class="code-kw">const</span> res = <span class="code-kw">await</span> thinkingCap({
+  model: <span class="code-str">"gpt-4o"</span>,
+  prompt,
+  phases: [<span class="code-str">"interpret"</span>, <span class="code-str">"clarify"</span>,
+           <span class="code-str">"plan"</span>, <span class="code-str">"execute"</span>],
+  onPhase: (phase, data) => {
+    <span class="code-cm">// stream negotiation to UI</span>
+    ui.update(phase, data);
+  }
+});
+
+<span class="code-cm">// Same response shape. Fewer retries.</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="container fade-in">
+    <p class="section-label">Pricing</p>
+    <h2 class="section-title">Pay for alignment,<br/>not iterations.</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <p class="pricing-tier">STARTER</p>
+        <div class="pricing-price">$0</div>
+        <p class="pricing-price-label">forever free</p>
+        <p class="pricing-desc">For individuals and side projects exploring structured AI interaction.</p>
+        <ul class="pricing-features">
+          <li class="pricing-feature">500 ThinkingCap calls/mo</li>
+          <li class="pricing-feature">All 5 phases</li>
+          <li class="pricing-feature">Claude + OpenAI compatible</li>
+          <li class="pricing-feature">Community support</li>
+        </ul>
+        <button class="pricing-btn">Get started</button>
+      </div>
+      <div class="pricing-card featured">
+        <p class="pricing-tier">GROWTH</p>
+        <div class="pricing-price">$149</div>
+        <p class="pricing-price-label">per month</p>
+        <p class="pricing-desc">For teams building AI products where output quality and cost efficiency both matter.</p>
+        <ul class="pricing-features">
+          <li class="pricing-feature">50K calls/mo included</li>
+          <li class="pricing-feature">Configurable phase depth</li>
+          <li class="pricing-feature">Usage analytics dashboard</li>
+          <li class="pricing-feature">Webhook + streaming</li>
+          <li class="pricing-feature">Slack support</li>
+        </ul>
+        <button class="pricing-btn">Start trial →</button>
+      </div>
+      <div class="pricing-card">
+        <p class="pricing-tier">ENTERPRISE</p>
+        <div class="pricing-price">Custom</div>
+        <p class="pricing-price-label">volume pricing</p>
+        <p class="pricing-desc">For orgs running AI at scale who need SLAs, SSO, and dedicated infrastructure.</p>
+        <ul class="pricing-features">
+          <li class="pricing-feature">Unlimited volume</li>
+          <li class="pricing-feature">Custom phase logic</li>
+          <li class="pricing-feature">On-prem / VPC deploy</li>
+          <li class="pricing-feature">SOC 2 Type II</li>
+          <li class="pricing-feature">Dedicated support</li>
+        </ul>
+        <button class="pricing-btn">Talk to us</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="proof-section" id="proof">
+  <div class="container fade-in">
+    <p class="section-label">Early feedback</p>
+    <h2 class="section-title">What builders are saying.</h2>
+    <div class="quote-grid">
+      <div class="quote-card">
+        <p class="quote-text">"We cut our Claude API spend by 58% in the first month without changing a single prompt in our product. The pre-flight layer catches scope creep before it costs us."</p>
+        <div class="quote-author">
+          <strong>Priya Mehta</strong>
+          CTO, Cascade Labs
+        </div>
+      </div>
+      <div class="quote-card">
+        <p class="quote-text">"The 'plan before generate' pattern alone is worth it. Our customer support AI stopped hallucinating scope on complex tickets immediately."</p>
+        <div class="quote-author">
+          <strong>Jordan Reyes</strong>
+          Head of AI, Fieldwork
+        </div>
+      </div>
+      <div class="quote-card">
+        <p class="quote-text">"I was sceptical a middleware layer would help, but the intent alignment pass genuinely changes the output quality. It's like giving the model a moment to breathe."</p>
+        <div class="quote-author">
+          <strong>Sam Okafor</strong>
+          Indie developer, Noteable
+        </div>
+      </div>
+      <div class="quote-card">
+        <p class="quote-text">"ThinkingCap is the missing abstraction. Every serious AI product team should have this baked in from day one — not bolted on after the prompt engineering tax hits."</p>
+        <div class="quote-author">
+          <strong>Lena Brandt</strong>
+          VP Engineering, Meridian AI
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container fade-in">
+    <p class="section-label" style="color:rgba(255,255,255,0.5)">Get started</p>
+    <h2 class="section-title">Stop iterating.<br/>Start aligning.</h2>
+    <p class="section-body">Join the private beta. Free to start. No prompt engineering required.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Request early access →</button>
+      <button class="btn-outline">Read the docs</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Thinking<span>Cap</span></div>
+  <p>© 2025 ThinkingCap, Inc. — The pre-flight layer for AI.</p>
+  <p style="font-size:0.75rem">hello@thinkingcap.ai</p>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
